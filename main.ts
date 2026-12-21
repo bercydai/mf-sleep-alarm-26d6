@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const targetFolder = "/output";
@@ -31,8 +31,9 @@ function saveLine(candidate: string): void {
   if (candidate !== candidate.trim()) {
     throw new Error("Line must not have leading or trailing whitespace");
   }
-  mkdirSync(targetFolder, { recursive: true, mode: 0o755 });
-  chmodSync(targetFolder, 0o755);
+  if (!existsSync(targetFolder)) {
+    mkdirSync(targetFolder, { recursive: true, mode: 0o755 });
+  }
   writeFileSync(targetPath, candidate, { encoding: "utf8", mode: 0o644 });
   chmodSync(targetPath, 0o644);
   const saved = readFileSync(targetPath, "utf8");
